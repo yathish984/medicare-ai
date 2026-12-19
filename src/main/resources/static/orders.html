@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare AI - My Orders</title>
+	<style>
+		
+		        body {
+		            font-family: Arial, sans-serif;
+		            background: #f5f9fc;
+		            margin: 0;
+		            padding: 25px;
+		            color: #243447;
+		        }
+		
+		        .container {
+		            max-width: 900px;
+		            margin: 30px auto;
+		            background: white;
+		            padding: 30px;
+		            border-radius: 12px;
+		        }
+		
+		        h1 { color: #087c75; }
+		
+		        .order-card {
+		            padding: 20px;
+		            margin-top: 20px;
+		            border: 1px solid #ddd;
+		            border-radius: 10px;
+		        }
+		
+		        .status {
+		            font-weight: bold;
+		            color: #087c75;
+		        }
+		
+		        button {
+		            background: #087c75;
+		            color: white;
+		            border: none;
+		            padding: 10px 18px;
+		            border-radius: 6px;
+		            cursor: pointer;
+		            margin: 5px;
+		        }
+		
+		        .cancel { background: #d93636; }
+		
+		        a {
+		            color: #087c75;
+		            margin-left: 15px;
+		        }
+		
+		        .medicine-list {
+		            background: #f5f9fc;
+		            padding: 12px;
+		            margin-top: 12px;
+		            border-radius: 8px;
+		        }
+		    </style>
+		</head>
+		<body>
+		<div class="container">
+		
+		    <h1>My Order History</h1>
+		    <p>View and manage your Medicare orders.</p>
+		
+		    <div id="orderList">Loading orders...</div>
+		
+		    <br>
+		    <button onclick="loadOrders()">Refresh Orders</button>
+		    <a href="/index.html">Continue Shopping</a>
+		
+		</div>
+		
+		<script>
+		const userId = 1;
+		
+		async function loadOrders() {
+		
+		    const orderList = document.getElementById("orderList");
+		    orderList.textContent = "Loading orders...";
+		
+		    try {
+		        const response = await fetch(`/api/orders/user/${userId}`);
+		
+		        if (!response.ok) {
+		            throw new Error("Unable to load orders");
+		        }
+		
+		        const orders = await response.json();
+		        orderList.innerHTML = "";
+		
+		        if (orders.length === 0) {
+		            orderList.textContent = "No orders found.";
+		            return;
+		        }
+		
+		        orders.forEach(order => {
+		
+		            const card = document.createElement("div");
+		            card.className = "order-card";
+		
+		            const heading = document.createElement("h3");
+		            heading.textContent = "Order #" + order.id;
+		
+		            const amount = document.createElement("p");
+		            amount.textContent = "Total Amount: ₹" + order.totalAmount;
+		
+		            const status = document.createElement("p");
+		            status.className = "status";
+		            status.textContent = "Status: " + order.status;
+		
+		            const date = document.createElement("p");
+		            date.textContent = "Order Date: " + order.orderDate;
+		
+		            card.append(heading, amount, status, date);
+		
+		            // View medicines button
+		            const viewButton = document.createElement("button");
+		            viewButton.textContent = "View Medicines";
+		
+		            const medicineBox = document.createElement("div");
+		            medicineBox.className = "medicine-list";
+		
+		            viewButton.addEventListener("click", () => {
+		                loadOrderItems(order.id, medicineBox);
+		            });
+		
+		            card.append(viewButton, medicineBox);
+		
+		            // Cancel order button
+		            if (order.status !== "CANCELLED") {
+		
+		                const cancelButton = document.createElement("button");
+		                cancelButton.className = "cancel";
+		                cancelButton.textContent = "Cancel Order";
+		
+		                cancelButton.addEventListener("click", () => {
+		                    cancelOrder(order.id);
+		                });
+		
+		                card.appendChild(cancelButton);
+		            }
+		
+		            orderList.appendChild(card);
+		        });
+		
+		    } catch (error) {
+		        orderList.textContent = "Unable to load orders. Please try again.";
+		        console.error(error);
+		    }
+		}
+		
+		// Load medicines in an order
+		async function loadOrderItems(orderId, medicineBox) {
+		
+		    medicineBox.textContent = "Loading medicines...";
+		
+		    try {
+		        const response = await fetch(`/api/orders/${orderId}/items`);
+		
+		        if (!response.ok) {
+		            throw new Error("Unable to load medicines");
+		        }
+		
+		        const items = await response.json();
+		
+		        medicineBox.innerHTML = "<h4>Purchased Medicines</h4>";
+		
+		        if (items.length === 0) {
+		            medicineBox.textContent = "No medicines found.";
+		            return;
+		        }
+		
+		        items.forEach(item => {
+		            const p = document.createElement("p");
+		
+		            p.textContent =
+		                item.medicineName +
+		                " | Quantity: " + item.quantity +
+		                " | Price: ₹" + item.price;
+		
+		            medicineBox.appendChild(p);
+		        });
+		
+		    } catch (error) {
+		        medicineBox.textContent = error.message;
+		    }
+		}
+		
+		async function cancelOrder(orderId) {
+		
+		    if (!confirm("Are you sure you want to cancel this order?")) {
+		        return;
+		    }
+		
+		    try {
+		        const response = await fetch(`/api/orders/cancel/${orderId}`, {
+		            method: "PUT"
+		        });
+		
+		        if (!response.ok) {
+		            throw new Error("Cancellation failed");
+		        }
+		
+		        alert("Order cancelled successfully!");
+		        loadOrders();
+		
+		    } catch (error) {
+		        alert("Unable to cancel order.");
+		        console.error(error);
+		    }
+		}
+		
+		loadOrders();
+		</script>
+		
+		</body>
+		</html>

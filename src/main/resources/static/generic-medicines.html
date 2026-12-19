@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicare AI - Generic Comparison</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f9fc;
+    color: #243447;
+}
+
+header {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #087c75;
+}
+
+header a {
+    text-decoration: none;
+    color: #087c75;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 950px;
+    margin: 55px auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #087c75;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin: 35px 0;
+}
+
+input {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+button {
+    background: #087c75;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 14px 22px;
+    cursor: pointer;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.card h3 {
+    color: #087c75;
+}
+
+.price {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#message {
+    text-align: center;
+    margin: 20px;
+}
+
+.note {
+    background: #fff7e6;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 30px;
+    line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+    .search-box {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Medicare AI</div>
+    <a href="/index.html">Back to Home</a>
+</header>
+
+<div class="container">
+
+    <h1>Generic Medicine Comparison</h1>
+
+    <p class="subtitle">
+        Search medicines and compare available sample product information.
+    </p>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="medicineName"
+            placeholder="Enter generic name e.g. Paracetamol"
+        >
+
+        <button onclick="compareMedicines()">Compare</button>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="results" id="results"></div>
+
+    <div class="note">
+        <strong>Medical note:</strong>
+        Price and name comparisons do not establish that medicines are interchangeable.
+        Consult a qualified pharmacist or doctor before changing medicines.
+    </div>
+
+</div>
+
+<script>
+
+async function compareMedicines() {
+
+    const name = document.getElementById("medicineName").value.trim();
+
+    const results = document.getElementById("results");
+    const message = document.getElementById("message");
+
+    results.innerHTML = "";
+
+    if (!name) {
+        message.textContent = "Please enter a medicine name.";
+        return;
+    }
+
+    message.textContent = "Searching...";
+
+    try {
+
+        const response = await fetch(
+            "/api/generic-medicines/search/generic?name=" +
+            encodeURIComponent(name)
+        );
+
+        if (!response.ok) {
+            throw new Error("Search failed");
+        }
+
+        const medicines = await response.json();
+
+        if (medicines.length === 0) {
+            message.textContent = "No matching medicines found.";
+            return;
+        }
+
+        message.textContent = medicines.length + " matching products found.";
+
+        medicines.forEach(function(medicine) {
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const brand = document.createElement("h3");
+            brand.textContent = medicine.brandName;
+
+            const generic = document.createElement("p");
+            generic.textContent = "Generic: " + medicine.genericName;
+
+            const manufacturer = document.createElement("p");
+            manufacturer.textContent = "Manufacturer: " + medicine.manufacturer;
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "₹" + medicine.price;
+
+            const description = document.createElement("p");
+            description.textContent = medicine.description || "";
+
+            card.append(brand, generic, manufacturer, price, description);
+
+            results.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        message.textContent = "Unable to connect to the server.";
+        console.error(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

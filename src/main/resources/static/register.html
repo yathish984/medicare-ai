@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Medicare AI - Registration</title>
+
+   <style>
+       * {
+           box-sizing: border-box;
+       }
+
+       body {
+           margin: 0;
+           font-family: Arial, sans-serif;
+           background: #eef4f9;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           min-height: 100vh;
+       }
+
+       .container {
+           background: white;
+           width: 380px;
+           padding: 35px;
+           border-radius: 12px;
+           box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+       }
+
+       h1 {
+           text-align: center;
+           color: #087c75;
+       }
+
+       p {
+           text-align: center;
+           color: #666;
+       }
+
+       input {
+           width: 100%;
+           padding: 12px;
+           margin: 10px 0;
+           border: 1px solid #ccc;
+           border-radius: 6px;
+       }
+
+       button {
+           width: 100%;
+           padding: 13px;
+           margin-top: 15px;
+           background: #087c75;
+           color: white;
+           border: none;
+           border-radius: 6px;
+           cursor: pointer;
+           font-size: 16px;
+       }
+
+       button:hover {
+           background: #065e59;
+       }
+
+       #message {
+           text-align: center;
+           margin-top: 15px;
+           font-weight: bold;
+       }
+   </style>
+</head>
+
+<body>
+
+   <div class="container">
+
+       <h1>Medicare AI</h1>
+       <p>Create your account</p>
+
+       <form id="registerForm">
+
+           <input
+               type="text"
+               id="fullName"
+               placeholder="Full Name"
+               required
+           >
+
+           <input
+               type="email"
+               id="email"
+               placeholder="Email Address"
+               required
+           >
+
+           <input
+               type="password"
+               id="password"
+               placeholder="Password"
+               required
+               minlength="8"
+           >
+
+           <button type="submit">Register</button>
+
+       </form>
+
+       <div id="message"></div>
+
+   </div>
+
+   <script>
+
+       document.getElementById("registerForm")
+       .addEventListener("submit", async function(event) {
+
+           event.preventDefault();
+
+           const user = {
+               fullName: document.getElementById("fullName").value,
+               email: document.getElementById("email").value,
+               password: document.getElementById("password").value
+           };
+
+           const message = document.getElementById("message");
+
+           try {
+
+               const response = await fetch("/api/auth/register", {
+                   method: "POST",
+                   headers: {
+                       "Content-Type": "application/json"
+                   },
+                   body: JSON.stringify(user)
+               });
+
+               const result = await response.json();
+
+               if (response.ok) {
+
+                   message.style.color = "green";
+                   message.innerText = "Registration Successful!";
+
+                   document.getElementById("registerForm").reset();
+
+               } else {
+
+                   message.style.color = "red";
+                   message.innerText = typeof result === "string"
+                       ? result
+                       : "Registration failed. Please check your details.";
+
+               }
+
+           } catch (error) {
+
+               message.style.color = "red";
+               message.innerText = "Unable to connect to server.";
+
+           }
+
+       });
+
+   </script>
+
+</body>
+</html>

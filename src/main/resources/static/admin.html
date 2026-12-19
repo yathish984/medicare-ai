@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare AI - Admin Dashboard</title>
+	<style>
+	        * {
+	            box-sizing: border-box;
+	        }
+	
+	        body {
+	            font-family: Arial, sans-serif;
+	            background: #f4f7fb;
+	            margin: 0;
+	            padding: 20px;
+	            color: #243447;
+	        }
+	
+	        header {
+	            background: #087c75;
+	            color: white;
+	            padding: 20px;
+	            text-align: center;
+	            border-radius: 10px;
+	        }
+	
+	        .container {
+	            max-width: 1000px;
+	            margin: 25px auto;
+	        }
+	
+	        .dashboard {
+	            display: grid;
+	            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	            gap: 20px;
+	        }
+	
+	        .card, .actions {
+	            background: white;
+	            padding: 25px;
+	            border-radius: 10px;
+	            box-shadow: 0 2px 8px #ddd;
+	        }
+	
+	        .card {
+	            text-align: center;
+	        }
+	
+	        .card h2 {
+	            color: #087c75;
+	        }
+	
+	        .actions {
+	            margin-top: 25px;
+	        }
+	
+	        input {
+	            width: 100%;
+	            padding: 12px;
+	            margin: 8px 0;
+	            border: 1px solid #ccc;
+	            border-radius: 6px;
+	        }
+	
+	        button {
+	            background: #087c75;
+	            color: white;
+	            border: none;
+	            padding: 12px 18px;
+	            border-radius: 6px;
+	            cursor: pointer;
+	            margin: 5px;
+	        }
+	
+	        button:hover {
+	            background: #065e58;
+	        }
+	
+	        #message, #medicineMessage {
+	            margin-top: 15px;
+	            font-weight: bold;
+	        }
+	    </style>
+	</head>
+	
+	<body>
+	
+	<header>
+	    <h1>Medicare AI</h1>
+	    <p>Admin Dashboard</p>
+	</header>
+	<div class="container">
+	
+	    <h2>Dashboard Overview</h2>
+	
+	    <div class="dashboard">
+	
+	        <div class="card">
+	            <h3>Total Users</h3>
+	            <h2 id="users">0</h2>
+	        </div>
+	
+	        <div class="card">
+	            <h3>Total Medicines</h3>
+	            <h2 id="medicines">0</h2>
+	        </div>
+	
+	        <div class="card">
+	            <h3>Total Orders</h3>
+	            <h2 id="orders">0</h2>
+	        </div>
+	
+	    </div>
+	
+	    <div class="actions">
+	
+	        <h2>Admin Actions</h2>
+	
+	        <button onclick="loadDashboard()">Refresh Dashboard</button>
+	        <button onclick="viewUsers()">View Users</button>
+	        <button onclick="viewMedicines()">View Medicines</button>
+	        <button onclick="viewOrders()">View Orders</button>
+	
+	        <p id="message"></p>
+	
+	        <hr>
+	
+	        <h2>Add New Medicine</h2>
+	
+	        <form id="medicineForm">
+	
+	            <input type="text" id="name"
+	                placeholder="Medicine Name" required>
+	
+	            <input type="text" id="description"
+	                placeholder="Description" required>
+	
+	            <input type="text" id="manufacturer"
+	                placeholder="Manufacturer" required>
+	
+	            <input type="number" id="price"
+	                placeholder="Price" min="0.01" step="0.01" required>
+	
+	            <input type="number" id="stock"
+	                placeholder="Stock" min="0" step="1" required>
+	
+	            <button type="submit">Add Medicine</button>
+	
+	        </form>
+	
+	        <p id="medicineMessage"></p>
+	
+	    </div>
+	
+	</div>
+	<script>
+	
+	// Load dashboard information
+	async function loadDashboard() {
+	
+	    try {
+	        const response = await fetch("/api/admin/dashboard");
+	
+	        if (!response.ok) {
+	            throw new Error("Dashboard loading failed");
+	        }
+	
+	        const data = await response.json();
+	
+	        document.getElementById("users").textContent =
+	            data.totalUsers;
+	
+	        document.getElementById("medicines").textContent =
+	            data.totalMedicines;
+	
+	        document.getElementById("orders").textContent =
+	            data.totalOrders;
+	
+	        document.getElementById("message").textContent = "";
+	
+	    } catch (error) {
+	        document.getElementById("message").textContent =
+	            error.message;
+	    }
+	}
+	
+	// View users
+	function viewUsers() {
+	    window.location.href = "/api/admin/users";
+	}
+	
+	// View medicines
+	function viewMedicines() {
+	    window.location.href = "/api/admin/medicines";
+	}
+	
+	// View orders
+	function viewOrders() {
+	    window.location.href = "/api/admin/orders";
+	}
+	
+	// Add medicine
+	document.getElementById("medicineForm").addEventListener(
+	    "submit", async function(event) {
+	
+	        event.preventDefault();
+	
+	        const medicine = {
+	            name: document.getElementById("name").value.trim(),
+	            description: document.getElementById("description").value.trim(),
+	            manufacturer: document.getElementById("manufacturer").value.trim(),
+	            price: Number(document.getElementById("price").value),
+	            stock: Number(document.getElementById("stock").value)
+	        };
+	
+	        try {
+	            const response = await fetch("/api/admin/medicines", {
+	                method: "POST",
+	                headers: {
+	                    "Content-Type": "application/json"
+	                },
+	                body: JSON.stringify(medicine)
+	            });
+	
+	            if (!response.ok) {
+	                throw new Error("Unable to add medicine");
+	            }
+	
+	            document.getElementById("medicineMessage").textContent =
+	                "Medicine added successfully!";
+	
+	            document.getElementById("medicineForm").reset();
+	
+	            loadDashboard();
+	
+	        } catch (error) {
+	            document.getElementById("medicineMessage").textContent =
+	                error.message;
+	        }
+	    }
+	);
+	
+	// Initial dashboard loading
+	loadDashboard();
+	
+	</script>
+	
+	</body>
+	</html>

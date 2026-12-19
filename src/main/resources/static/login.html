@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicare AI - Login</title>
+
+<style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #dff5f2, #e9f0ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 380px;
+            max-width: 92%;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #087c75;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #087c75;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        a {
+            color: #087c75;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Medicare AI</h1>
+    <p>Login to your account</p>
+
+    <form id="loginForm">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button type="submit" id="loginButton">Login</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <p>
+        Don't have an account?
+        <a href="/register.html">Register Now</a>
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    button.disabled = true;
+    button.innerText = "Logging in...";
+    message.innerText = "";
+
+    try {
+
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token) {
+
+            localStorage.setItem("jwtToken", data.token);
+            localStorage.setItem("userName", data.fullName);
+            localStorage.setItem("userEmail", data.email);
+
+            message.style.color = "green";
+            message.innerText = "Login successful! Redirecting...";
+
+            window.location.replace("/index.html");
+
+        } else {
+
+            message.style.color = "red";
+            message.innerText = data.message || "Login failed. Please check your details.";
+
+            button.disabled = false;
+            button.innerText = "Login";
+        }
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.innerText = "Server connection failed. Please try again.";
+
+        button.disabled = false;
+        button.innerText = "Login";
+
+        console.error(error);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
