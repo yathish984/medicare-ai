@@ -1,56 +1,59 @@
-# MediCare AI – AWS Cloud-Based Healthcare Application
+# MediCare AI – AI-Powered Healthcare Application
 
-MediCare AI is a cloud-based healthcare application developed using Java Spring Boot and AWS services. The project aims to provide healthcare information and AI-powered assistance through Amazon Bedrock.
+MediCare AI is a Java Spring Boot healthcare web application designed to provide medicine-related information and AI-powered question answering using Amazon Bedrock.
 
 ## Project Overview
 
-MediCare AI combines backend application development, cloud infrastructure, and generative AI to create a healthcare information platform.
-
-### Key Objectives
-- Provide a healthcare information platform.
-- Integrate AI-powered assistance using Amazon Bedrock.
-- Develop REST APIs using Java Spring Boot.
-- Host frontend resources using AWS services.
-- Use cloud infrastructure to support application deployment.
+The application combines a web-based healthcare interface, a Java Spring Boot backend, and AWS AI services.
 
 ## Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Backend | Java, Spring Boot |
-| Frontend | HTML, CSS, JavaScript / React (as implemented) |
-| Database | MySQL (if configured) |
-| AI Integration | Amazon Bedrock |
-| Cloud Platform | AWS |
-| Compute | Amazon EC2 |
-| Storage | Amazon S3 |
-| Content Delivery | Amazon CloudFront |
-| Networking | Amazon VPC |
-| Containerization | Docker |
-| Build Tool | Maven |
-| Version Control | Git and GitHub |
+**Backend**
+- Java 17
+- Spring Boot
+- Spring Data JPA
+- Spring Security dependencies
+- Maven
+- MySQL
 
-## AWS Architecture
+**Frontend**
+- HTML
+- CSS
+- JavaScript
 
-The project uses or is designed around the following AWS services:
+**AWS Services**
+- Amazon Bedrock
+- Amazon EC2
+- Amazon S3
+- Amazon CloudFront
+- Amazon VPC
+- Amazon RDS (planned / subject to deployment verification)
 
-1. **Amazon VPC** – Provides network isolation for cloud resources.
-2. **Amazon EC2** – Hosts application components.
-3. **Amazon S3** – Stores frontend application files and static assets.
-4. **Amazon CloudFront** – Delivers frontend content through a content delivery network.
-5. **Amazon Bedrock** – Provides foundation model capabilities for AI-powered responses.
-6. **AWS IAM** – Manages access permissions for AWS resources.
+**Other Tools**
+- Git and GitHub
+- Docker
 
-Additional services such as Application Load Balancer, Amazon RDS, and Elastic Beanstalk can be documented when configured.
+## Main Features
 
-## Amazon Bedrock Integration
+- Healthcare web interface
+- Medicine browsing interface
+- Medicine-related API integration
+- AI chatbot integration with Amazon Bedrock
+- Java REST API backend
+- MySQL database configuration
+- Docker-based application packaging
 
-The backend includes Bedrock-related components:
+## AI Integration
 
-- `AIController.java`
-- `BedrockService.java`
+The backend uses the AWS SDK for Java to communicate with Amazon Bedrock.
 
-These components are intended to connect the Spring Boot application with Amazon Bedrock and handle AI-related requests.
+- API endpoint: `POST /api/ai/ask`
+- AWS Region: `us-east-1`
+- Model ID: `us.amazon.nova-lite-v1:0`
+
+The AI service processes submitted questions and returns generated responses.
+
+**Important:** AI responses are informational and are not a replacement for professional medical advice, diagnosis, or treatment.
 
 ## Project Structure
 
@@ -62,72 +65,141 @@ medicare-ai/
 │       │   └── com/medicare/backend/
 │       │       ├── controller/
 │       │       │   └── AIController.java
-│       │       └── service/
-│       │           └── BedrockService.java
+│       │       ├── service/
+│       │       │   └── BedrockService.java
+│       │       └── MedicareBackendApplication.java
 │       └── resources/
 │           ├── application.properties
 │           └── static/
 │               └── index.html
-├── aws/
-│   ├── architecture/
-│   ├── bedrock/
-│   ├── ec2/
-│   ├── s3/
-│   ├── cloudfront/
-│   └── vpc/
 ├── Dockerfile
-├── mvnw
 ├── pom.xml
+├── mvnw
+├── .gitignore
 └── README.md
 ```
 
-Adjust this structure to match the actual folders in the repository.
+## Prerequisites
 
-## Running the Backend Locally
+- Java 17
+- Maven or the included Maven Wrapper
+- MySQL database
+- AWS account with appropriate Bedrock permissions
 
-### Prerequisites
-- Java JDK
-- Maven
-- Git
+## Run the Application Locally
 
-### Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/yathish984/medicare-ai.git
 cd medicare-ai
 ```
 
-### Build the application
+### 2. Configure the database password
+
+Set the `DB_PASSWORD` environment variable before starting the application.
+
+PowerShell:
+
+```powershell
+$env:DB_PASSWORD="your_database_password"
+```
+
+Make sure the configured MySQL database endpoint and database name in `application.properties` are correct and reachable.
+
+### 3. Build the application
+
+Windows:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+Linux:
 
 ```bash
 ./mvnw clean package
 ```
 
-On Windows:
+### 4. Run the application
 
-```bash
-mvnw.cmd clean package
+Windows:
+
+```powershell
+java -jar target/*.jar
 ```
 
-### Run the application
+Linux:
 
 ```bash
-./mvnw spring-boot:run
+java -jar target/*.jar
 ```
 
-Configure required database and AWS settings using environment variables before running.
+Open:
 
-## Security
+```text
+http://localhost:8080
+```
 
-- Do not commit AWS access keys or secret keys.
-- Do not commit database passwords.
-- Use IAM roles where possible.
-- Keep sensitive configuration in environment variables.
-- Do not upload real patient information.
+## AI API Testing
+
+Endpoint:
+
+```text
+POST http://localhost:8080/api/ai/ask
+```
+
+Example JSON request:
+
+```json
+{
+  "question": "What information should I know before using a medicine?"
+}
+```
+
+The API returns the submitted question and the AI-generated answer.
+
+## Docker
+
+Build the Maven application first, then build the Docker image:
+
+```bash
+docker build -t medicare-ai .
+```
+
+Run:
+
+```bash
+docker run -p 8080:8080 -e DB_PASSWORD="your_database_password" medicare-ai
+```
+
+AWS credentials and permissions should be configured securely. For EC2 deployments, use an appropriate IAM instance role instead of hardcoding AWS access keys.
+
+## AWS Deployment Documentation
+
+AWS infrastructure documentation will be maintained separately as deployment steps are completed and verified.
+
+Planned documentation areas:
+
+- VPC and networking
+- EC2 application deployment
+- S3 frontend hosting
+- CloudFront distribution
+- RDS database
+- Load Balancer
+- Amazon Bedrock integration
+
+## Security Considerations
+
+- Do not commit database passwords or AWS access keys.
+- Use IAM roles and least-privilege permissions.
+- Restrict frontend CORS access to trusted domains.
+- Review database access and security group rules.
+- Review database schema and SQL logging settings before production deployment.
 
 ## Project Status
 
-Development and AWS integration are in progress. Update the status of each AWS service based on the actual deployed configuration.
+This project is under development. Features and AWS deployment components should be considered completed only after implementation and testing.
 
 ## Author
 
@@ -135,8 +207,3 @@ Development and AWS integration are in progress. Update the status of each AWS s
 
 GitHub: https://github.com/yathish984
 
-LinkedIn: https://www.linkedin.com/in/yathish984/
-
-## Disclaimer
-
-MediCare AI is an educational and development project. AI-generated information is not a substitute for professional medical diagnosis or treatment.
