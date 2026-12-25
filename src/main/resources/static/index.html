@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medicare AI - Home</title>
+
 <style>
 * {
     box-sizing: border-box;
@@ -84,7 +84,8 @@ nav a:hover {
     margin-bottom: 25px;
 }
 
-.hero button, .medicine-card button {
+.hero button,
+.medicine-card button {
     padding: 14px 25px;
     background: #087c75;
     color: white;
@@ -120,18 +121,21 @@ nav a:hover {
     padding: 35px 7%;
 }
 
-.categories h2, .medicines h2 {
+.categories h2,
+.medicines h2 {
     text-align: center;
     margin-bottom: 30px;
 }
 
-.category-grid, .medicine-grid {
+.category-grid,
+.medicine-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 20px;
 }
 
-.category-card, .medicine-card {
+.category-card,
+.medicine-card {
     background: white;
     padding: 25px;
     border-radius: 12px;
@@ -160,10 +164,6 @@ nav a:hover {
 .medicine-card p {
     color: #666;
     margin-bottom: 12px;
-}
-
-.medicine-card button {
-    padding: 10px 18px;
 }
 
 .comparison-section {
@@ -195,6 +195,8 @@ nav a:hover {
     font-weight: bold;
 }
 
+/* AI Assistant Section */
+
 .ai-section {
     margin: 40px 7%;
     padding: 45px;
@@ -210,6 +212,7 @@ nav a:hover {
 
 .ai-section p {
     margin-bottom: 20px;
+    line-height: 1.6;
 }
 
 .ai-section button {
@@ -220,6 +223,96 @@ nav a:hover {
     border-radius: 7px;
     font-weight: bold;
     cursor: pointer;
+}
+
+/* AI Chat Window */
+
+#aiChatBox {
+    display: none;
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 360px;
+    max-width: calc(100% - 30px);
+    height: 480px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.25);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.ai-header {
+    background: #087c75;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-header button {
+    background: white;
+    color: #087c75;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#aiMessages {
+    height: 345px;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f5f9fc;
+}
+
+.message {
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    background: #dff5f2;
+    margin-left: 30px;
+}
+
+.bot-message {
+    background: white;
+    margin-right: 20px;
+    border: 1px solid #ddd;
+}
+
+.ai-input-area {
+    display: flex;
+    padding: 10px;
+    gap: 8px;
+}
+
+.ai-input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.ai-input-area button {
+    padding: 11px 15px;
+    background: #087c75;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.ai-input-area button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 footer {
@@ -251,6 +344,12 @@ footer {
     .hero-icon {
         font-size: 80px;
     }
+
+    #aiChatBox {
+        right: 10px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+    }
 }
 </style>
 </head>
@@ -258,7 +357,6 @@ footer {
 <body>
 
 <header>
-
     <div class="logo">Medicare AI</div>
 
     <nav>
@@ -269,16 +367,13 @@ footer {
         <a href="cart.html">Shopping Cart 🛒</a>
         <a href="orders.html">My Orders 📦</a>
         <a href="login.html">Login</a>
-		<a href="/admin.html">Admin Dashboard</a>
+        <a href="/admin.html">Admin Dashboard</a>
         <a href="register.html" class="login">Register</a>
     </nav>
-
 </header>
 
 <section class="hero">
-
     <div class="hero-content">
-
         <h1>Your Health, Our Priority</h1>
 
         <p>
@@ -290,15 +385,12 @@ footer {
         <button onclick="location.href='#medicines'">
             Explore Medicines
         </button>
-
     </div>
 
     <div class="hero-icon">💊</div>
-
 </section>
 
 <section class="search-section">
-
     <h2>Find Your Medicines</h2>
 
     <input
@@ -306,17 +398,13 @@ footer {
         id="searchInput"
         class="search-box"
         placeholder="Search medicines..."
-        onkeyup="searchMedicines()"
-    >
-
+        onkeyup="searchMedicines()">
 </section>
 
 <section class="categories" id="categories">
-
     <h2>Healthcare Categories</h2>
 
     <div class="category-grid">
-
         <div class="category-card">
             <span>💊</span>
             <h3>Medicines</h3>
@@ -336,23 +424,18 @@ footer {
             <span>🩺</span>
             <h3>Health Products</h3>
         </div>
-
     </div>
-
 </section>
 
 <section class="medicines" id="medicines">
-
     <h2>Featured Medicines</h2>
 
     <div class="medicine-grid" id="medicineList">
         <p>Loading medicines...</p>
     </div>
-
 </section>
 
 <section class="comparison-section">
-
     <h2>Generic Medicine Comparison</h2>
 
     <p>
@@ -363,32 +446,61 @@ footer {
     <button onclick="location.href='generic-medicines.html'">
         Compare Generic Medicines
     </button>
-
 </section>
 
-<section class="ai-section">
+<!-- Single AI Assistant Section -->
 
+<section class="ai-section">
     <h2>Medicare AI Health Assistant 🤖</h2>
 
     <p>
-        Explore AI-powered healthcare information
-        and medicine-related guidance.
+        Ask questions about medicines and explore
+        AI-powered healthcare information.
     </p>
 
-    <button onclick="alert('AI Assistant will be integrated in a later step!')">
-        Explore AI Assistant
+    <button onclick="openAIChat()">
+        Open AI Assistant
     </button>
-
 </section>
 
-<footer>
+<!-- AI Chat Window -->
 
+<div id="aiChatBox">
+
+    <div class="ai-header">
+        <h3>Medicare AI Assistant 🤖</h3>
+        <button onclick="closeAIChat()">Close ✖</button>
+    </div>
+
+    <div id="aiMessages">
+        <div class="message bot-message">
+            Hello! Welcome to Medicare AI.
+            How can I help you with general medicine information today?
+        </div>
+    </div>
+
+    <div class="ai-input-area">
+        <input
+            type="text"
+            id="aiQuestion"
+            placeholder="Ask your question..."
+            onkeydown="if(event.key === 'Enter') askMedicareAI()">
+
+        <button id="aiSendButton" onclick="askMedicareAI()">
+            Send
+        </button>
+    </div>
+
+</div>
+
+<footer>
     <p>© 2026 Medicare AI. All Rights Reserved.</p>
     <p>Your Health, Our Priority.</p>
-
 </footer>
 
 <script>
+
+/* Load medicines from Spring Boot API */
 
 async function loadMedicines() {
 
@@ -444,23 +556,127 @@ async function loadMedicines() {
             "Unable to load medicines. Please try again.";
 
         console.error(error);
+
     }
 }
 
+/* Search medicines */
+
 function searchMedicines() {
 
-    const input = document.getElementById("searchInput").value.toLowerCase();
+    const input = document.getElementById("searchInput")
+        .value.toLowerCase();
 
     const cards = document.querySelectorAll(".medicine-card");
 
     cards.forEach(function(card) {
 
-        const medicineName = card.querySelector("h3").textContent.toLowerCase();
+        const medicineName =
+            card.querySelector("h3").textContent.toLowerCase();
 
-        card.style.display = medicineName.includes(input) ? "block" : "none";
+        card.style.display =
+            medicineName.includes(input) ? "block" : "none";
 
     });
 }
+
+/* Open and close AI chatbot */
+
+function openAIChat() {
+
+    document.getElementById("aiChatBox").style.display = "block";
+
+    document.getElementById("aiQuestion").focus();
+
+}
+
+function closeAIChat() {
+
+    document.getElementById("aiChatBox").style.display = "none";
+
+}
+
+/* Connect chatbot to Amazon Bedrock API */
+
+async function askMedicareAI() {
+
+    const input = document.getElementById("aiQuestion");
+    const messages = document.getElementById("aiMessages");
+    const sendButton = document.getElementById("aiSendButton");
+
+    const question = input.value.trim();
+
+    if (!question) {
+        return;
+    }
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user-message";
+    userMessage.textContent = "You: " + question;
+
+    messages.appendChild(userMessage);
+
+    input.value = "";
+    sendButton.disabled = true;
+    sendButton.textContent = "Wait...";
+
+    const loadingMessage = document.createElement("div");
+    loadingMessage.className = "message bot-message";
+    loadingMessage.textContent = "Medicare AI is thinking...";
+
+    messages.appendChild(loadingMessage);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+
+        const response = await fetch("/api/ai/ask", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                question: question
+            })
+
+        });
+
+        const data = await response.json();
+
+        loadingMessage.remove();
+
+        if (!response.ok) {
+            throw new Error(data.error || "AI request failed");
+        }
+
+        const answer = document.createElement("div");
+        answer.className = "message bot-message";
+        answer.textContent = "Medicare AI: " + data.answer;
+
+        messages.appendChild(answer);
+
+    } catch (error) {
+
+        loadingMessage.textContent =
+            "Sorry, unable to connect to AI. Please try again.";
+
+        console.error("AI Error:", error);
+
+    } finally {
+
+        sendButton.disabled = false;
+        sendButton.textContent = "Send";
+
+        messages.scrollTop = messages.scrollHeight;
+        input.focus();
+
+    }
+
+}
+
+/* Load medicines when page opens */
 
 document.addEventListener("DOMContentLoaded", loadMedicines);
 
@@ -468,3 +684,4 @@ document.addEventListener("DOMContentLoaded", loadMedicines);
 
 </body>
 </html>
+
